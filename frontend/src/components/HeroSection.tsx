@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import Globe from "@/components/ui/globe";
 
 const HeroSection = () => {
@@ -57,9 +58,11 @@ const HeroSection = () => {
             <Button variant="hero" size="lg" className="h-11 px-6 text-sm border-2 border-primary hover:bg-black hover:text-primary transition-all duration-300">
               View Live Demo
             </Button>
-            <Button variant="heroOutline" size="lg" className="h-11 px-6 text-sm border-2 border-primary hover:bg-primary hover:text-black transition-all duration-300">
-              Explore Project
-            </Button>
+            <Link to="/demo">
+              <Button variant="heroOutline" size="lg" className="h-11 px-6 text-sm border-2 border-primary hover:bg-primary hover:text-black transition-all duration-300">
+                Explore Project
+              </Button>
+            </Link>
           </motion.div>
         </div>
       </div>

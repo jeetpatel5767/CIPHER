@@ -46,34 +46,34 @@ def analyze_logs(request: AnalyzeRequest):
 
     # 🔹 Analyze each group
     for idx, ((src, dest), group_logs) in enumerate(grouped.items()):
-        scores = []
+        detections = []
         reasons = []
 
         # 🔹 Rare IP
-        rare_score, reason = detect_rare_ip(group_logs[0], freq_map)
+        rare_score, reason = detect_rare_ip(group_logs[0], freq_map, len(logs))
         if rare_score > 0:
-            scores.append(rare_score)
+            detections.append({"type": "rare_ip", "score": rare_score})
             reasons.append(reason)
 
         # 🔹 Beaconing
         beacon_score, reason = detect_beaconing(group_logs, group_logs[0])
         if beacon_score > 0:
-            scores.append(beacon_score)
+            detections.append({"type": "beaconing", "score": beacon_score})
             reasons.append(reason)
 
         # 🔹 Exfiltration
         exfil_score, reason = detect_data_exfiltration(group_logs, group_logs[0])
         if exfil_score > 0:
-            scores.append(exfil_score)
+            detections.append({"type": "exfiltration", "score": exfil_score})
             reasons.append(reason)
 
         # 🔥 ML Anomaly Detection
         if predictions[idx] == -1:
-            scores.append(0.6)
+            detections.append({"type": "ml_anomaly", "score": 0.6})
             reasons.append("Anomalous behavior detected (ML)")
 
         # 🔥 Final confidence
-        final_score = calculate_confidence(scores)
+        final_score = calculate_confidence(detections)
         confidence_level = get_confidence_label(final_score)
 
         results.append({
@@ -85,8 +85,28 @@ def analyze_logs(request: AnalyzeRequest):
             "reasons": reasons
         })
 
+    # 🔥 Risk Summary (INSIDE FUNCTION, AFTER LOOP)
+    summary = {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+    }
+
+    for r in results:
+        level = r["confidence_level"].lower()
+        if level in summary:
+            summary[level] += 1
+
+    # 🔥 Sort by highest risk first
+    results = sorted(results, key=lambda x: x["confidence_score"], reverse=True)
+
+    # 🔥 Top suspicious connections
+    top_threats = results[:3]
+
     return {
         "total_logs": len(logs),
         "unique_connections": len(grouped),
+        "risk_summary": summary,
+        "top_threats": top_threats,
         "results": results
     }

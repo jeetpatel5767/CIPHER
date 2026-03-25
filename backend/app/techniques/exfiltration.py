@@ -1,22 +1,51 @@
+from datetime import datetime
+
+
 def detect_data_exfiltration(logs, current_log):
-    total_bytes = 0
-    count = 0
+    """
+    Improved Data Exfiltration Detection
+    """
+
+    relevant_logs = []
 
     for log in logs:
-        if (log.source_ip == current_log.source_ip and
-            log.destination_ip == current_log.destination_ip):
-            total_bytes += log.bytes_sent
-            count += 1
+        if (
+            log.source_ip == current_log.source_ip and
+            log.destination_ip == current_log.destination_ip
+        ):
+            relevant_logs.append(log)
 
-    # average data per request
-    if count == 0:
+    if len(relevant_logs) < 3:
         return 0.0, None
 
-    avg_bytes = total_bytes / count
+    # sort by time
+    relevant_logs.sort(key=lambda x: x.timestamp)
 
-    # simple heuristic:
-    # many connections + moderate data = possible exfiltration
-    if count >= 3 and avg_bytes > 100 and avg_bytes < 1000:
-        return 0.7, "Possible data exfiltration (low & slow)"
+    total_bytes = sum(log.bytes_sent for log in relevant_logs)
+    count = len(relevant_logs)
+
+    # time duration
+    start_time = datetime.fromisoformat(relevant_logs[0].timestamp)
+    end_time = datetime.fromisoformat(relevant_logs[-1].timestamp)
+
+    duration = (end_time - start_time).total_seconds()
+
+    if duration == 0:
+        return 0.0, None
+
+    # transfer rate (bytes/sec)
+    rate = total_bytes / duration
+
+    # detection logic
+    if count >= 3 and rate < 500:  # low & slow
+        score = 0.7
+
+        reason = (
+            f"Low and slow data transfer detected "
+            f"(total: {total_bytes} bytes over {round(duration,2)}s, "
+            f"rate: {round(rate,2)} B/s)"
+        )
+
+        return score, reason
 
     return 0.0, None
