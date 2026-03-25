@@ -5,6 +5,7 @@ import InputSection from "@/components/demo/InputSection";
 import Summary from "@/components/demo/Summary";
 import TopThreats from "@/components/demo/TopThreats";
 import ResultsList from "@/components/demo/ResultsList";
+import { analyzeCSV } from "@/services/api";
 
 const SAMPLE_DATA = {
     total_logs: 5,
@@ -63,15 +64,54 @@ const SAMPLE_DATA = {
 const Demo = () => {
     const [jsonInput, setJsonInput] = useState("");
     const [analysisData, setAnalysisData] = useState<typeof SAMPLE_DATA | null>(null);
+    const [file, setFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(false);
 
     const handleUseSample = () => {
+        setFile(null);
         setJsonInput(JSON.stringify(SAMPLE_DATA, null, 2));
     };
 
-    const handleAnalyze = () => {
-        // For now, always use hardcoded sample data
-        setAnalysisData(SAMPLE_DATA);
+    const handleAnalyze = async () => {
+        try {
+            setLoading(true);
+
+            let data;
+
+            if (file) {
+                // CSV flow
+                data = await analyzeCSV(file);
+            } else {
+                // JSON fallback
+                data = await fetch("http://127.0.0.1:8000/api/analyze", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: jsonInput,
+                }).then((res) => res.json());
+            }
+
+            setAnalysisData(data);
+        } catch (err) {
+            console.error(err);
+            alert("Error analyzing logs");
+        } finally {
+            setLoading(false);
+        }
     };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-black flex flex-col items-center justify-center">
+                <Navbar />
+                <div className="flex flex-col items-center gap-6">
+                    <div className="w-12 h-12 border-2 border-primary border-t-transparent animate-spin" />
+                    <p className="font-mono text-sm text-primary uppercase tracking-[0.3em]">ANALYZING LOGS...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-black flex flex-col items-center">
@@ -109,6 +149,7 @@ const Demo = () => {
                             onJsonChange={setJsonInput}
                             onUseSample={handleUseSample}
                             onAnalyze={handleAnalyze}
+                            onFileSelect={setFile}
                         />
                     </div>
                 </section>

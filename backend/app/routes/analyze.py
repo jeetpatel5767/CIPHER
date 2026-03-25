@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, UploadFile, File
 from pydantic import BaseModel
 from typing import List
+import pandas as pd
 
 from app.models.anomaly_model import train_and_detect
 from app.techniques.beaconing import detect_beaconing
@@ -8,6 +9,7 @@ from app.services.feature_engineering import get_destination_frequency
 from app.techniques.rare_ip import detect_rare_ip
 from app.techniques.exfiltration import detect_data_exfiltration
 from app.services.scoring import calculate_confidence, get_confidence_label
+from app.services.preprocessing import normalize_log
 
 router = APIRouter()
 
@@ -23,6 +25,28 @@ class AnalyzeRequest(BaseModel):
     logs: List[LogEntry]
 
 
+# ✅ CSV API (FIXED)
+@router.post("/analyze-csv")
+def analyze_csv(file: UploadFile = File(...)):
+    df = pd.read_csv(file.file)
+
+    logs = []
+
+    # 🔥 FIX: loop must be INSIDE function
+    for _, row in df.iterrows():
+        data = normalize_log(row)
+
+        # skip invalid logs
+        if not data["source_ip"] or not data["destination_ip"]:
+            continue
+
+        logs.append(LogEntry(**data))
+
+    # 🔥 reuse existing logic AFTER loop
+    return analyze_logs(AnalyzeRequest(logs=logs))
+
+
+# ✅ MAIN ANALYSIS
 @router.post("/analyze")
 def analyze_logs(request: AnalyzeRequest):
     logs = request.logs
@@ -38,7 +62,7 @@ def analyze_logs(request: AnalyzeRequest):
             grouped[key] = []
         grouped[key].append(log)
 
-    # 🔥 ML Step (AFTER grouping)
+    # 🔥 ML Step
     group_list = list(grouped.values())
     predictions = train_and_detect(group_list)
 
@@ -85,7 +109,7 @@ def analyze_logs(request: AnalyzeRequest):
             "reasons": reasons
         })
 
-    # 🔥 Risk Summary (INSIDE FUNCTION, AFTER LOOP)
+    # 🔥 Risk Summary
     summary = {
         "high": 0,
         "medium": 0,
@@ -97,10 +121,10 @@ def analyze_logs(request: AnalyzeRequest):
         if level in summary:
             summary[level] += 1
 
-    # 🔥 Sort by highest risk first
+    # 🔥 Sort results
     results = sorted(results, key=lambda x: x["confidence_score"], reverse=True)
 
-    # 🔥 Top suspicious connections
+    # 🔥 Top threats
     top_threats = results[:3]
 
     return {

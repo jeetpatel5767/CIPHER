@@ -8,16 +8,18 @@ interface InputSectionProps {
     onJsonChange: (v: string) => void;
     onUseSample: () => void;
     onAnalyze: () => void;
+    onFileSelect: (file: File) => void;
 }
 
-const InputSection = ({ jsonInput, onJsonChange, onUseSample, onAnalyze }: InputSectionProps) => {
+const InputSection = ({ jsonInput, onJsonChange, onUseSample, onAnalyze, onFileSelect }: InputSectionProps) => {
     const [isDragging, setIsDragging] = useState(false);
     const [fileName, setFileName] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFile = (file: File) => {
-        const reader = new FileReader();
         setFileName(file.name);
+        onFileSelect(file);
+        const reader = new FileReader();
         reader.onload = (e) => {
             const text = e.target?.result as string;
             onJsonChange(text);
