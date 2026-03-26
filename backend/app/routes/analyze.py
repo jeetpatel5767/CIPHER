@@ -8,6 +8,8 @@ from app.techniques.beaconing import detect_beaconing
 from app.services.feature_engineering import get_destination_frequency
 from app.techniques.rare_ip import detect_rare_ip
 from app.techniques.exfiltration import detect_data_exfiltration
+from app.techniques.multi_dest import detect_multi_destination
+from app.techniques.anomaly import detect_statistical_anomaly
 from app.services.scoring import calculate_confidence, get_confidence_label
 from app.services.preprocessing import normalize_log
 
@@ -91,7 +93,19 @@ def analyze_logs(request: AnalyzeRequest):
             detections.append({"type": "exfiltration", "score": exfil_score})
             reasons.append(reason)
 
-        # 🔥 ML Anomaly Detection
+        # � Multi Destination
+        multi_score, reason = detect_multi_destination(logs, group_logs[0])
+        if multi_score > 0:
+            detections.append({"type": "multi_dest", "score": multi_score})
+            reasons.append(reason)
+
+        # 🔹 Statistical Anomaly
+        anomaly_score, reason = detect_statistical_anomaly(logs, group_logs[0])
+        if anomaly_score > 0:
+            detections.append({"type": "stat_anomaly", "score": anomaly_score})
+            reasons.append(reason)
+
+        # �🔥 ML Anomaly Detection
         if predictions[idx] == -1:
             detections.append({"type": "ml_anomaly", "score": 0.6})
             reasons.append("Anomalous behavior detected (ML)")

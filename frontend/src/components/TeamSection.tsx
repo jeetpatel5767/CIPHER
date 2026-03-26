@@ -1,11 +1,21 @@
 import { motion } from "framer-motion";
 import j_img from "@/assets/Jeet.png";
+import { Cat, Target, Moon, Zap } from "lucide-react";
+import { Github, Linkedin, Twitter, Mail } from "lucide-react";
+import { useState } from "react";
 
-const stats = [
-  { label: "YEARS OF EXPERIENCE", value: "06" },
-  { label: "SUCCESSFUL PROJECTS", value: "200+" },
-  { label: "SECURITY ASSESSMENTS", value: "360+" },
-  { label: "AI MODELS BUILT", value: "150+" },
+const links = [
+  { label: "GitHub", icon: Github, url: "#" },
+  { label: "LinkedIn", icon: Linkedin, url: "#" },
+  { label: "Twitter", icon: Twitter, url: "#" },
+  { label: "Email", icon: Mail, url: "mailto:" },
+];
+
+const funFacts = [
+  { fact: "LIVES REMAINING", value: "9", icon: Cat },
+  { fact: "MICE CAUGHT (THREATS)", value: "∞", icon: Target },
+  { fact: "NAP SESSIONS LOGGED", value: "999+", icon: Moon },
+  { fact: "WHISKER SCANS ACTIVE", value: "∞∞∞", icon: Zap },
 ];
 
 const TeamSection = () => {
@@ -60,20 +70,39 @@ const TeamSection = () => {
                 <p className="text-primary font-mono text-sm tracking-[0.2em] mb-8">AI + CYBER RESEARCHER</p>
 
                 <p className="text-muted-foreground text-lg leading-relaxed mb-12 max-w-xl italic">
-                  "Built by a cybersecurity enthusiast focused on offensive security, AI-assisted systems, and real-world threat simulation. Jeet bridges the gap between sophisticated neural architectures and hard-hitting tactical security implementations."
+                  "Built by a cybersecurity enthusiast focused on offensive security, AI-assisted systems, and real-world threat simulation. I bridges the gap between sophisticated neural architectures and hard-hitting tactical security implementations."
                 </p>
 
                 <div className="grid grid-cols-2 gap-x-12 gap-y-10">
-                  {stats.map((stat, i) => (
-                    <div key={i} className="group">
-                      <p className="text-4xl md:text-5xl font-bold text-primary mb-2 group-hover:scale-110 transition-transform origin-left duration-300">
-                        {stat.value}
-                      </p>
-                      <p className="text-[10px] font-mono tracking-[0.2em] text-muted-foreground group-hover:text-primary transition-colors">
-                        {stat.label}
-                      </p>
-                    </div>
-                  ))}
+                  {funFacts.map((item, i) => {
+                    const IconComponent = item.icon;
+                    return (
+                      <div key={i} className="group cursor-pointer">
+                        <p className="text-3xl md:text-4xl font-bold text-primary mb-2 group-hover:scale-110 transition-transform origin-left duration-300">
+                          <IconComponent className="inline w-8 h-8 mr-2" /> {item.value}
+                        </p>
+                        <p className="text-[10px] font-mono tracking-[0.2em] text-muted-foreground group-hover:text-primary transition-colors">
+                          {item.fact}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-12 flex gap-6 flex-wrap">
+                  {links.map((link, i) => {
+                    const IconComponent = link.icon;
+                    return (
+                      <a
+                        key={i}
+                        href={link.url}
+                        className="flex items-center gap-2 px-4 py-2 border border-primary/30 hover:border-primary hover:bg-primary/10 transition-all duration-300 rounded group"
+                      >
+                        <IconComponent className="w-4 h-4 group-hover:scale-125 transition-transform" />
+                        <span className="text-sm font-mono tracking-[0.1em]">{link.label}</span>
+                      </a>
+                    );
+                  })}
                 </div>
               </motion.div>
             </div>
@@ -101,8 +130,8 @@ const TeamSection = () => {
 
                   {/* Digital Artifacts */}
                   <div className="absolute top-1/2 left-6 -translate-y-1/2 h-20 w-px bg-gradient-to-b from-transparent via-primary/40 to-transparent" />
-                  <div className="absolute bottom-10 right-10">
-                    <p className="font-mono text-[8px] text-primary/40 tracking-[0.3em] vertical-text transform rotate-180 uppercase">
+                  <div className="absolute top-8 left-8">
+                    <p className="font-mono text-[8px] text-white tracking-[0.3em] uppercase">
                       BUILDER // VERIFIED
                     </p>
                   </div>

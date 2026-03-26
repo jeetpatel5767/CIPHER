@@ -2,7 +2,9 @@ TECHNIQUE_WEIGHTS = {
     "beaconing": 0.9,
     "exfiltration": 0.8,
     "rare_ip": 0.5,
-    "ml_anomaly": 0.7
+    "ml_anomaly": 0.7,
+    "multi_dest": 0.7,
+    "stat_anomaly": 0.6
 }
 
 
@@ -35,7 +37,7 @@ def calculate_confidence(detections):
 
 
 def get_confidence_label(score):
-    if score >= 0.75:
+    if score >= 0.70:
         return "High"
     elif score >= 0.4:
         return "Medium"
