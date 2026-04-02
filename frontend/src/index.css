@@ -57,7 +57,12 @@
     font-family: 'Inter', sans-serif;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Space Mono', monospace;
     @apply uppercase tracking-tight font-bold;
   }
@@ -95,6 +100,7 @@
   .noise-texture {
     position: relative;
   }
+
   .noise-texture::before {
     content: '';
     position: absolute;
@@ -110,13 +116,16 @@
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
   background: hsl(0 0% 0%);
 }
+
 ::-webkit-scrollbar-thumb {
   background: hsl(0 0% 20%);
   border-radius: 3px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(50 100% 50%);
 }

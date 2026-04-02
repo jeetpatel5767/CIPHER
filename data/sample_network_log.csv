@@ -1,0 +1,6 @@
+timestamp,source,protocol,user,dst_ip,bytes,action
+2026-04-02 10:15:00,Firewall,TCP,bob,203.0.113.50,5GB,ALLOW
+2026-04-02 10:12:00,Firewall,TCP,bob,203.0.113.50,100MB,ALLOW
+2026-04-02 08:45:00,Firewall,TCP,alice,8.8.8.8,2KB,ALLOW
+2026-04-02 03:30:00,Firewall,TCP,mallory,198.51.100.10,2GB,ALLOW
+2026-04-02 03:28:00,Firewall,UDP,mallory,198.51.100.10,500MB,ALLOW

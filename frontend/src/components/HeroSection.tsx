@@ -63,6 +63,11 @@ const HeroSection = () => {
                 Explore Project
               </Button>
             </Link>
+            <Link to="/killchain">
+              <Button variant="heroOutline" size="lg" className="h-11 px-6 text-sm border-2 border-primary hover:bg-primary hover:text-black transition-all duration-300">
+                Kill Chain
+              </Button>
+            </Link>
           </motion.div>
         </div>
       </div>

@@ -1,0 +1,6 @@
+timestamp,application,user,table,query,status
+2026-04-02 10:10:00,MySQL,bob,customer_table,SELECT * FROM customer_table,SUCCESS
+2026-04-02 10:11:00,MySQL,bob,payment_info,SELECT * FROM payment_info,SUCCESS
+2026-04-02 10:11:30,MySQL,bob,user_credentials,SELECT * FROM user_credentials,SUCCESS
+2026-04-02 08:35:00,MySQL,alice,reports,SELECT date FROM reports WHERE id=5,SUCCESS
+2026-04-02 03:25:00,PostgreSQL,mallory,system_config,DROP TABLE audit_logs,SUCCESS

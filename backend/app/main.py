@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routes.analyze import router as analyze_router
+from app.killchain.router import router as killchain_router
 
 app = FastAPI()
 
@@ -15,3 +16,4 @@ app.add_middleware(
 
 # 🔥 Include routes AFTER middleware
 app.include_router(analyze_router, prefix="/api")
+app.include_router(killchain_router, prefix="/api")
